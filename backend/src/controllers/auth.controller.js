@@ -45,4 +45,42 @@ async function registerUser(req,res){
     }
 }
 
-module.exports = {registerUser}
+async function loginUser(req,res){
+    try{
+        const {username,email,password} = req.body
+        if((!username && !email)||!password) return res.status(400).send({message:"All Fields are Required"})
+        const user = await userModel.findOne({
+            $or: [
+                {username},
+                {email}
+            ]
+        })
+        if(!user) return res.status(401).send({message:"Invalid Credentials"})
+        const isMatch = await bcrypt.compare(password,user.password)
+        if(!isMatch) return res.status(401).send({message:"Invalid Credentials"})
+        const token = jwt.sign({
+            id:user._id,
+            role:user.role
+        },process.env.JWT_SECRET,{expiresIn: "7d"})
+        res.cookie("token",token,{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        })
+        res.status(200).send({
+            message:"Log in successful",
+            user: {
+                id: user._id,
+                username: user.username,
+                email: user.email,
+                role: user.role
+            }
+        })
+    }catch(err){
+        console.log("Log in failed\nError: " + err)
+        return res.status(500).send({message:"Internal Server Error"})
+    }
+}
+
+module.exports = {registerUser,loginUser}
