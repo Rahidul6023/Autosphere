@@ -1,6 +1,6 @@
 const jwt = require("jsonwebtoken")
 
-function authUser(req,res,next){
+function verifyToken(req,res,next){
     const authHeader = req.headers?.authorization
     const token = req.cookies?.token || (authHeader?.startsWith("Bearer ")?authHeader.split(" ")[1]:null)
     if(!token) return res.status(401).send({message:"Token Missing"})
@@ -15,11 +15,11 @@ function authUser(req,res,next){
 
 }
 
-function isAdmin(req,res,next){
+function verifyAdmin(req,res,next){
     const user = req.user
     if(!user) return res.status(401).send({message:"Unauthenticated"})
     if(user.role!=="admin") return res.status(403).send({message:"Access Denied, Admin Only"})
     return next()
 }
 
-module.exports = {authUser,isAdmin}
+module.exports = {verifyToken,verifyAdmin}
