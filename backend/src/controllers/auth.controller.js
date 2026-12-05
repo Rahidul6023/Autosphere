@@ -165,4 +165,13 @@ async function loginAdmin(req,res){
     }
 }
 
-module.exports = {registerUser,loginUser,registerAdmin,loginAdmin}
+async function logoutUser(req,res){
+    res.clearCookie("token",{
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict"
+    })
+    res.status(200).send({message:"Logged Out Successfully"})
+}
+
+module.exports = {registerUser,loginUser,registerAdmin,loginAdmin,logoutUser}
