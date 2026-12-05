@@ -1,6 +1,6 @@
 const express = require("express")
 const cookieParser = require("cookie-parser")
-const errorHandler = require("./middlewares/errorHandler.middleware")
+const {errorHandler} = require("./middlewares/errorHandler.middleware")
 const authRouter = require("./routes/auth.router")
 
 const app = express()

@@ -3,3 +3,5 @@ function errorHandler(err,req,res,next){
     if(!err.statusCode) return res.status(500).send({message:"Internal server error"})
     return res.status(err.statusCode).send({message:err.message})
 }
+
+module.exports = {errorHandler}

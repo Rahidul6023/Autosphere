@@ -40,7 +40,7 @@ async function registerUser(req,res){
             }
         })
     }catch(err){
-        console.error("Registraion Failed\nError: " + err)
+        console.error("Registraion Failed\n" + err)
         return res.status(500).send({message:"Internal Sever Error"})
     }
 }
