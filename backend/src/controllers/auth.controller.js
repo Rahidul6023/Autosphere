@@ -139,7 +139,7 @@ async function loginAdmin(req,res){
         if(!user) return res.status(401).send({message:"Invalid Credentials"})
         const isMatch = await bcrypt.compare(password,user.password)
         if(!isMatch) return res.status(401).send({message:"Invalid Credentials"})
-        if(user.role!="admin") return res.status(403).send({message:"Access Denied, Admin only"})
+        if(user.role!=="admin") return res.status(403).send({message:"Access Denied, Admin only"})
         const token = jwt.sign({
             id:user._id,
             role:user.role
