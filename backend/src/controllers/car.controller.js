@@ -56,4 +56,42 @@ async function addCar(req, res, next) {
     }
 }
 
-module.exports = { addCar };
+async function getAllCars(req, res, next) {
+    try {
+        const cars = await carModel.find();
+
+        return res.status(200).json({
+            message: "Cars fetched successfully",
+            totalCars: cars.length,
+            cars
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function getCarById(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const car = await carModel.findById(id);
+
+        if (!car) {
+            const error = new Error("Car not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        return res.status(200).json({
+            message: "Car fetched successfully",
+            car
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+module.exports = { addCar, getAllCars, getCarById};
