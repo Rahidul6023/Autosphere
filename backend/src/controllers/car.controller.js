@@ -93,5 +93,88 @@ async function getCarById(req, res, next) {
     }
 }
 
+async function updateCar(req, res, next) {
+    try {
+        const { id } = req.params;
 
-module.exports = { addCar, getAllCars, getCarById};
+        const updatedCar = await carModel.findByIdAndUpdate(
+            id,
+            req.body,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedCar) {
+            const error = new Error("Car not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        return res.status(200).json({
+            message: "Car updated successfully",
+            car: updatedCar
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function deleteCar(req, res, next) {
+    try {
+        const { id } = req.params;
+
+        const deletedCar = await carModel.findByIdAndDelete(id);
+
+        if (!deletedCar) {
+            const error = new Error("Car not found");
+            error.statusCode = 404;
+            throw error;
+        }
+
+        return res.status(200).json({
+            message: "Car deleted successfully",
+            car: deletedCar
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function getTrendingCars(req, res, next) {
+    try {
+        const cars = await carModel.find({
+            isFeatured: true
+        });
+
+        return res.status(200).json({
+            message: "Trending cars fetched successfully",
+            totalCars: cars.length,
+            cars
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+async function getAllBrands(req, res, next) {
+    try {
+        const brands = await carModel.distinct("brand");
+
+        return res.status(200).json({
+            message: "Brands fetched successfully",
+            totalBrands: brands.length,
+            brands
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+module.exports = { addCar, getAllCars, getCarById ,updateCar,deleteCar,getTrendingCars,getAllBrands};
