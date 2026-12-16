@@ -1,6 +1,9 @@
 const carModel = require("../models/car.model");
+const { uploadImages, deleteImages } = require("../services/imagekit.service");
 
 async function addCar(req, res, next) {
+
+    let uploadedImages = []
     try {
         const {
             brand,
@@ -30,6 +33,8 @@ async function addCar(req, res, next) {
             throw error;
         }
 
+        uploadedImages = await uploadImages(req.files);
+
         const newCar = new carModel({
             brand,
             model,
@@ -41,6 +46,7 @@ async function addCar(req, res, next) {
             condition,
             location,
             description,
+            images: uploadedImages,
             seller: req.user.id
         });
 
@@ -52,6 +58,9 @@ async function addCar(req, res, next) {
         });
 
     } catch (error) {
+        if (uploadedImages.length > 0) {
+            await deleteImages(uploadedImages);
+        }
         next(error);
     }
 }
