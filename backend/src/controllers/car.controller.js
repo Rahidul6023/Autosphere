@@ -177,4 +177,24 @@ async function getAllBrands(req, res, next) {
 }
 
 
-module.exports = { addCar, getAllCars, getCarById ,updateCar,deleteCar,getTrendingCars,getAllBrands};
+async function getCarModelsByBrand(req, res, next) {
+    try {
+        const { brand } = req.params;
+
+        const models = await carModel.distinct("model", {
+            brand: { $regex: new RegExp(`^${brand}$`, "i") }
+        });
+
+        return res.status(200).json({
+            message: "Car models fetched successfully",
+            brand,
+            totalModels: models.length,
+            models
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
+
+module.exports = { addCar, getAllCars, getCarById ,updateCar,deleteCar,getTrendingCars,getAllBrands,getCarModelsByBrand};
